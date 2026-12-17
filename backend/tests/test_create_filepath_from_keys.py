@@ -108,7 +108,7 @@ def create_filepath_from_keys(
 @pytest.fixture
 def input_dict():
     # load from resources file
-    with open("backend/tests/resources/template_base.json", "r") as f:
+    with open(Path(__file__).parent / "resources" / "template_base.json") as f:
         base_metadata = json.load(f)
 
     return base_metadata

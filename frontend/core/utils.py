@@ -1,4 +1,5 @@
 import json
+import os
 import time
 import urllib.parse
 from typing import Dict, Optional
@@ -8,8 +9,9 @@ import streamlit as st
 from core.utils_json import DateTimeEncoder
 from core.utils_yml import parse_labdata
 
-BASE_URL_STATIC = "http://cellrex-backend:8000"
-BASE_URL_API = "http://cellrex-backend:8000/v1"
+# Override with CELLREX_BACKEND_URL when running outside docker compose (e.g. tests).
+BASE_URL_STATIC = os.getenv("CELLREX_BACKEND_URL", "http://cellrex-backend:8000")
+BASE_URL_API = f"{BASE_URL_STATIC}/v1"
 
 
 def read_protocol_file(protocol_file):
