@@ -1,6 +1,7 @@
-from typing import Any, Dict
+from typing import Any
 
 import streamlit as st
+
 from core.utils import (
     DISEASE,
     DRUG,
@@ -14,7 +15,7 @@ from core.utils import (
 )
 
 
-def influence_specification_component(experiment_data: Dict[str, Any], key):
+def influence_specification_component(experiment_data: dict[str, Any], key):
     influence_options = st.multiselect(
         "Influence",
         options=[i.title() for i in INFLUENCE],
@@ -63,7 +64,7 @@ def influence_specification_component(experiment_data: Dict[str, Any], key):
     experiment_data["influenceGroups"][key] = influence_group_dict
 
 
-def influence_meta_specification_component(experiment_data: Dict[str, Any]):
+def influence_meta_specification_component(experiment_data: dict[str, Any]):
     experiment_data["numInfluenceGroups"] = st.number_input(
         "Number of influence groups",
         min_value=1,

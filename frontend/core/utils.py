@@ -2,10 +2,10 @@ import json
 import os
 import time
 import urllib.parse
-from typing import Dict, Optional
 
 import requests
 import streamlit as st
+
 from core.utils_json import DateTimeEncoder
 from core.utils_yml import parse_labdata
 
@@ -34,7 +34,7 @@ def read_protocol_file(protocol_file):
 def get_request(
     route: str,
     *endpoint: str,
-    parameter: Optional[Dict[str, str]] = None,
+    parameter: dict[str, str] | None = None,
     timeout: int = 10,
 ) -> dict:
     endpoint = [str(ep) for ep in endpoint]
@@ -51,7 +51,7 @@ def get_request(
 def post_request(
     route: str,
     *endpoint: str,
-    parameter: Optional[Dict[str, str]] = None,
+    parameter: dict[str, str] | None = None,
     data: dict,
     timeout: int = 10,
 ) -> dict:
@@ -125,9 +125,7 @@ def get_hash_calc(filename: str):
 
 def check_backend():
     response = get_request("biofiles", "check", "database")
-    if response.status_code == 200:
-        return True
-    return False
+    return response.status_code == 200
 
 
 def create_db_entry(path_to_filename, experiment_data, file_size, file_hash):

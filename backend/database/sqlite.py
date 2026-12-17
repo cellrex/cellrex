@@ -1,13 +1,11 @@
 """SQLite database interface for the CellRexMetadata database"""
 
-import os
 import contextlib
 import json
-from typing import Any, AsyncIterator, Dict, List, Tuple
+import os
+from collections.abc import AsyncIterator
+from typing import Any
 
-from database.base import DatabaseInterface
-from model.biofile import Biofile
-from model.search import SearchModel
 from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_upsert
 from sqlalchemy.ext.asyncio import (
@@ -17,6 +15,10 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import Mapped, declarative_base, mapped_column
+
+from database.base import DatabaseInterface
+from model.biofile import Biofile
+from model.search import SearchModel
 
 Base = declarative_base()
 
@@ -127,40 +129,39 @@ class SQLiteDatabase(DatabaseInterface):
 
     async def add_biofile(self, data: Biofile) -> str | None:
         """Add a new biofile into to the database"""
-        data: Dict = data.model_dump(exclude_none=True)
-        async with sessionmanager.session() as session:
-            async with session.begin():
-                # upsert if filepath already exists
-                stmt = (
-                    sqlite_upsert(self.biofile_table)
-                    .values(
-                        filecontext=json.dumps(data["filecontext"]),
-                        filepath=data["filepath"],
-                        filesize=data["filesize"],
-                        filehash=data["filehash"],
-                        filetype=data["filetype"],
-                    )
-                    .on_conflict_do_update(
-                        index_elements=["filepath"],
-                        set_=dict(
-                            filecontext=json.dumps(data["filecontext"]),
-                            filesize=data["filesize"],
-                            filehash=data["filehash"],
-                            filetype=data["filetype"],
-                        ),
-                    )
-                    .returning(self.biofile_table.c._id)
+        data: dict = data.model_dump(exclude_none=True)
+        async with sessionmanager.session() as session, session.begin():
+            # upsert if filepath already exists
+            stmt = (
+                sqlite_upsert(self.biofile_table)
+                .values(
+                    filecontext=json.dumps(data["filecontext"]),
+                    filepath=data["filepath"],
+                    filesize=data["filesize"],
+                    filehash=data["filehash"],
+                    filetype=data["filetype"],
                 )
-                result = await session.execute(stmt)
-                biofile_id = result.scalar_one()
-                if biofile_id:
-                    return biofile_id
+                .on_conflict_do_update(
+                    index_elements=["filepath"],
+                    set_={
+                        "filecontext": json.dumps(data["filecontext"]),
+                        "filesize": data["filesize"],
+                        "filehash": data["filehash"],
+                        "filetype": data["filetype"],
+                    },
+                )
+                .returning(self.biofile_table.c._id)
+            )
+            result = await session.execute(stmt)
+            biofile_id = result.scalar_one()
+            if biofile_id:
+                return biofile_id
 
-                return
+            return
 
     async def retrieve_biofiles(
         self, offset: int, limit: int
-    ) -> Tuple[List[Dict], int] | None:
+    ) -> tuple[list[dict], int] | None:
         """Retrieve all biofiles present in the database"""
         async with sessionmanager.session() as session:
             # Count total biofiles
@@ -177,7 +178,7 @@ class SQLiteDatabase(DatabaseInterface):
 
             return biofiles, total
 
-    async def retrieve_biofile_by_id(self, biofile_id: str) -> Dict | None:
+    async def retrieve_biofile_by_id(self, biofile_id: str) -> dict | None:
         """Retrieve a biofile with a matching ID"""
         async with sessionmanager.session() as session:
             # stmt = select(SqlBiofile, biofile_id)
@@ -186,7 +187,7 @@ class SQLiteDatabase(DatabaseInterface):
             if biofile:
                 return sqlite_orm_to_dict(biofile)
 
-    async def update_biofile_by_id(self, biofile_id: str, data: Biofile) -> Dict | None:
+    async def update_biofile_by_id(self, biofile_id: str, data: Biofile) -> dict | None:
         """Update a biofile with a matching ID"""
         data = data.model_dump(exclude_none=True)
         if len(data) < 1:
@@ -210,30 +211,20 @@ class SQLiteDatabase(DatabaseInterface):
 
     async def delete_biofile_by_id(self, biofile_id: str) -> bool | None:
         """Delete a biofile with a matching ID"""
-        async with sessionmanager.session() as session:
-            async with session.begin():
-                biofile = await session.get(SqlBiofile, biofile_id)
+        async with sessionmanager.session() as session, session.begin():
+            biofile = await session.get(SqlBiofile, biofile_id)
 
-                if biofile:
-                    await session.delete(biofile)
-                    return True
+            if biofile:
+                await session.delete(biofile)
+                return True
 
-    async def retrieve_biofiles_by_key(self, key: str, val: str) -> List[dict] | None:
+    async def retrieve_biofiles_by_key(self, key: str, val: str) -> list[dict] | None:
         """Retrieve biofiles with a matching path or hash"""
         async with sessionmanager.session() as session:
-            try:
-                stmt = select(SqlBiofile).where(getattr(SqlBiofile, key) == val)
-                result = await session.stream(stmt)
-
-            except AttributeError as e:
-                raise e
-            else:
-                # result is a streaming AsyncResult object.
-                biofiles = []
-                async for biofile in result.scalars():
-                    biofiles.append(sqlite_orm_to_dict(biofile))
-
-                return biofiles
+            stmt = select(SqlBiofile).where(getattr(SqlBiofile, key) == val)
+            # result is a streaming AsyncResult object.
+            result = await session.stream(stmt)
+            return [sqlite_orm_to_dict(biofile) async for biofile in result.scalars()]
 
     def get_key_category(self, key):
         cat_universal = [
@@ -266,13 +257,12 @@ class SQLiteDatabase(DatabaseInterface):
             return "cat_universal"
         elif key in cat_influence:
             return "cat_influence"
-        elif key in cat_device:
-            return key
-        elif key == "date_from":
-            return key
-        elif key == "date_to":
-            return key
-        elif key == "experimentName":
+        elif (
+            key in cat_device
+            or key == "date_from"
+            or key == "date_to"
+            or key == "experimentName"
+        ):
             return key
         elif key is None:
             return "none"
@@ -281,7 +271,7 @@ class SQLiteDatabase(DatabaseInterface):
 
     async def retrieve_biofiles_by_search(
         self, search: SearchModel, offset: int, limit: int
-    ) -> Tuple[List[Dict], int]:
+    ) -> tuple[list[dict], int]:
         # pylint: disable=line-too-long
         """Retrieve biofiles with a matching search query"""
         stmt = "SELECT * FROM biofiles WHERE "
@@ -308,12 +298,10 @@ class SQLiteDatabase(DatabaseInterface):
                     # )
                     # """
                     conditions.append(
-                        (
-                            "EXISTS ("
-                            f"SELECT 1 FROM json_each(filecontext, '$.{key}') "
-                            f"WHERE json_each.value IN ({values_str})"
-                            ")"
-                        )
+                        "EXISTS ("
+                        f"SELECT 1 FROM json_each(filecontext, '$.{key}') "
+                        f"WHERE json_each.value IN ({values_str})"
+                        ")"
                     )
 
                 case "cat_influence":
@@ -325,12 +313,10 @@ class SQLiteDatabase(DatabaseInterface):
                     # )
                     # """
                     conditions.append(
-                        (
-                            "EXISTS ( "
-                            "SELECT 1 FROM json_each(biofiles.filecontext, '$.influenceGroups') "
-                            f"WHERE json_extract(json_each.value, '$.{key}.name') IN ({values_str})"
-                            ")"
-                        )
+                        "EXISTS ( "
+                        "SELECT 1 FROM json_each(biofiles.filecontext, '$.influenceGroups') "
+                        f"WHERE json_extract(json_each.value, '$.{key}.name') IN ({values_str})"
+                        ")"
                     )
                 case "deviceMEA":
                     # """SELECT * FROM experiments WHERE json_extract(data, '$.labDevice.MEA.name') IN (s_vals)"""

@@ -8,41 +8,39 @@ entities used in the application. Each data model is defined as a Pydantic
 BaseModel subclass, with optional fields and validation logic.
 """
 
-from typing import Dict, List, Optional
-
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class Control(BaseModel):
     name: str = ...
-    wells: Optional[List[str]] = None
+    wells: list[str] | None = None
 
 
 class Sham(BaseModel):
     name: str = ...
-    wells: Optional[List[str]] = None
-    notes: Optional[str] = None
+    wells: list[str] | None = None
+    notes: str | None = None
 
 
 class Pharmacology(BaseModel):
     name: str = ...
-    concentration: Optional[float] = None
-    concentrationUnit: Optional[str] = None
-    exposure: Optional[float] = None
-    exposureUnit: Optional[str] = None
-    wells: Optional[List[str]] = None
-    notes: Optional[str] = None
+    concentration: float | None = None
+    concentrationUnit: str | None = None
+    exposure: float | None = None
+    exposureUnit: str | None = None
+    wells: list[str] | None = None
+    notes: str | None = None
 
 
 class Radiation(BaseModel):
     name: str = ...
-    dosage: Optional[float] = None
-    dosageUnit: Optional[str] = None
-    exposure: Optional[float] = None
-    exposureUnit: Optional[str] = None
-    irradiationDevice: Optional[str] = None
-    wells: Optional[List[str]] = None
-    notes: Optional[str] = None
+    dosage: float | None = None
+    dosageUnit: str | None = None
+    exposure: float | None = None
+    exposureUnit: str | None = None
+    irradiationDevice: str | None = None
+    wells: list[str] | None = None
+    notes: str | None = None
 
 
 class Stimulus(BaseModel):
@@ -51,43 +49,43 @@ class Stimulus(BaseModel):
 
 class Disease(BaseModel):
     name: str = ...
-    wells: Optional[List[str]] = None
-    notes: Optional[str] = None
+    wells: list[str] | None = None
+    notes: str | None = None
 
 
 class InfluenceGroup(BaseModel):
-    control: Optional[Control] = None
-    sham: Optional[Sham] = None
-    pharmacology: Optional[Pharmacology] = None
-    radiation: Optional[Radiation] = None
-    stimulus: Optional[Stimulus] = None
-    disease: Optional[Disease] = None
+    control: Control | None = None
+    sham: Sham | None = None
+    pharmacology: Pharmacology | None = None
+    radiation: Radiation | None = None
+    stimulus: Stimulus | None = None
+    disease: Disease | None = None
 
 
 class AntibodyGroup(BaseModel):
-    prim: Optional[str] = None
-    sec: Optional[str] = None
+    prim: str | None = None
+    sec: str | None = None
 
 
 class IFStaining(BaseModel):
-    numAntibodies: Optional[int] = Field(..., ge=0)
-    antibodyGroups: Dict[str, AntibodyGroup] = ...
-    abCon: Optional[str] = None
-    dyeOth: Optional[str] = None
+    numAntibodies: int | None = Field(..., ge=0)
+    antibodyGroups: dict[str, AntibodyGroup] = ...
+    abCon: str | None = None
+    dyeOth: str | None = None
 
 
 class Ca2Imaging(BaseModel):
-    dye: Optional[str] = None
+    dye: str | None = None
 
 
 class Microscope(BaseModel):
     type: str = ...
     name: str = ...
-    magnification: Optional[list] = None
+    magnification: list | None = None
     task: str = ...
-    ifStaining: Optional[IFStaining] = None
-    ca2Imaging: Optional[Ca2Imaging] = None
-    brightfield: Optional[Dict] = None
+    ifStaining: IFStaining | None = None
+    ca2Imaging: Ca2Imaging | None = None
+    brightfield: dict | None = None
 
     @model_validator(mode="after")
     def check_exactly_one(self):
@@ -101,14 +99,14 @@ class Microscope(BaseModel):
 class MEA(BaseModel):
     name: str = None
     chipType: str = None
-    chipId: Optional[int] = None
-    recDur: Optional[int] = None
-    rate: Optional[int] = None
+    chipId: int | None = None
+    recDur: int | None = None
+    rate: int | None = None
 
 
 class LabDevice(BaseModel):
-    microscope: Optional[Microscope] = None
-    mea: Optional[MEA] = None
+    microscope: Microscope | None = None
+    mea: MEA | None = None
 
     @model_validator(mode="after")
     def check_microscope_or_mea(self):
@@ -123,7 +121,7 @@ class LabDevice(BaseModel):
 class Protocol(BaseModel):
     name: str = ...
     path: str = ...
-    notes: Optional[str] = None
+    notes: str | None = None
     text: str = ...
 
 
@@ -132,26 +130,26 @@ class Filecontext(BaseModel, extra="forbid"):
     origin: str = ...
     organType: str = ...
     cellType: str = ...
-    brainRegion: List[str] = None
-    protocolNames: Optional[List[str]] = None
-    cellID: Optional[str] = None
-    protocols: Optional[Dict[str, Protocol]] = None
-    keywords: List[str] = Field(..., min_length=1)
-    experimenter: List[str] = Field(..., min_length=1)
-    lab: List[str] = Field(..., min_length=1)
+    brainRegion: list[str] = None
+    protocolNames: list[str] | None = None
+    cellID: str | None = None
+    protocols: dict[str, Protocol] | None = None
+    keywords: list[str] = Field(..., min_length=1)
+    experimenter: list[str] = Field(..., min_length=1)
+    lab: list[str] = Field(..., min_length=1)
     date: str = ...
-    time: Optional[str] = None
+    time: str | None = None
     experimentName: str = ...
-    precursorExperimentNames: Optional[List[str]] = None
+    precursorExperimentNames: list[str] | None = None
     sampleID: int = ...
-    ageDIV: Optional[int] = None
-    ageDAP: Optional[int] = None
+    ageDIV: int | None = None
+    ageDAP: int | None = None
     numInfluenceGroups: int = Field(..., gt=0)
-    influenceGroups: Dict[str, InfluenceGroup] = ...
+    influenceGroups: dict[str, InfluenceGroup] = ...
     labDeviceType: str = ...
     labDevice: LabDevice = ...
-    notes: Optional[str] = None
-    smiley: Optional[int] = None
+    notes: str | None = None
+    smiley: int | None = None
     creationDate: str = ...
     filepath: str = ...
 
@@ -180,14 +178,14 @@ class Biofile(BaseModel, extra="forbid"):
 
 
 class FilecontextOptional(BaseModel):
-    species: Optional[str] = None
-    origin: Optional[str] = None
-    organType: Optional[str] = None
-    cellType: Optional[str] = None
-    brainRegion: Optional[List[str]] = None
-    experimentName: Optional[str] = None
-    sampleID: Optional[int] = None
-    ageDIV: Optional[int] = None
-    ageDAP: Optional[int] = None
-    influenceGroups: Optional[Dict[str, InfluenceGroup]] = None
-    labDevice: Optional[LabDevice] = None
+    species: str | None = None
+    origin: str | None = None
+    organType: str | None = None
+    cellType: str | None = None
+    brainRegion: list[str] | None = None
+    experimentName: str | None = None
+    sampleID: int | None = None
+    ageDIV: int | None = None
+    ageDAP: int | None = None
+    influenceGroups: dict[str, InfluenceGroup] | None = None
+    labDevice: LabDevice | None = None

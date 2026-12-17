@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any
 
 
 class PrefillList(list):
@@ -12,20 +12,19 @@ class PrefillList(list):
     """
 
     def getindexdefault(
-        self, elem: str, experiment_data: Dict[str, Any], default: int = 0
+        self, elem: str, experiment_data: dict[str, Any], default: int = 0
     ) -> int:
         try:
-            return (
-                self.index(experiment_data[elem])
-                if elem in experiment_data.keys()
-                else 0
-            )
+            return self.index(experiment_data[elem]) if elem in experiment_data else 0
         except ValueError:
             return default
 
     def getlistdefault(
-        self, elem: str, experiment_data: Dict[str, Any], default: List[str] = None
-    ) -> List[str]:
+        self,
+        elem: str,
+        experiment_data: dict[str, Any],
+        default: list[str] | None = None,
+    ) -> list[str]:
         try:
             if isinstance(experiment_data[elem], list):
                 return experiment_data[elem]
@@ -44,20 +43,20 @@ class PrefillDict(dict):
     """
 
     def getindexdefault(
-        self, elem: str, experiment_data: Dict[str, Any], default: int = 0
+        self, elem: str, experiment_data: dict[str, Any], default: int = 0
     ) -> int:
         try:
             return (
                 list(self.keys()).index(experiment_data[elem])
-                if elem in experiment_data.keys()
+                if elem in experiment_data
                 else 0
             )
         except ValueError:
             return default
 
     def getlistdefault(
-        self, elems: str, experiment_data: Dict[str, Any], default: List = None
-    ) -> List:
+        self, elems: str, experiment_data: dict[str, Any], default: list | None = None
+    ) -> list:
         try:
             return [elem for elem in experiment_data[elems] if elem in self.keys()]
         except KeyError:

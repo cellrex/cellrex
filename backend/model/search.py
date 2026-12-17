@@ -1,29 +1,28 @@
 # pylint: disable=invalid-name
-from typing import List, Optional
 
 from pydantic import BaseModel
 
 
 class SearchModel(BaseModel, extra="ignore"):
-    species: Optional[List[str]] = None
-    origin: Optional[List[str]] = None
-    organType: Optional[List[str]] = None
-    cellType: Optional[List[str]] = None
-    brainRegion: Optional[List[str]] = None
-    protocolNames: Optional[List[str]] = None
-    keywords: Optional[List[str]] = None
-    experimenter: Optional[List[str]] = None
-    lab: Optional[List[str]] = None
-    date_from: Optional[str] = None
-    date_to: Optional[str] = None
-    experimentName: Optional[str] = None
-    control: Optional[List[str]] = None
-    sham: Optional[List[str]] = None
-    pharmacology: Optional[List[str]] = None
-    radiation: Optional[List[str]] = None
-    stimulus: Optional[List[str]] = None
-    disease: Optional[List[str]] = None
-    deviceMEA: Optional[List[str]] = None
-    chipTypeMEA: Optional[List[str]] = None
-    deviceMicroscope: Optional[List[str]] = None
-    taskMicroscope: Optional[List[str]] = None
+    species: list[str] | None = None
+    origin: list[str] | None = None
+    organType: list[str] | None = None
+    cellType: list[str] | None = None
+    brainRegion: list[str] | None = None
+    protocolNames: list[str] | None = None
+    keywords: list[str] | None = None
+    experimenter: list[str] | None = None
+    lab: list[str] | None = None
+    date_from: str | None = None
+    date_to: str | None = None
+    experimentName: str | None = None
+    control: list[str] | None = None
+    sham: list[str] | None = None
+    pharmacology: list[str] | None = None
+    radiation: list[str] | None = None
+    stimulus: list[str] | None = None
+    disease: list[str] | None = None
+    deviceMEA: list[str] | None = None
+    chipTypeMEA: list[str] | None = None
+    deviceMicroscope: list[str] | None = None
+    taskMicroscope: list[str] | None = None

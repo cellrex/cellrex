@@ -1,10 +1,10 @@
 import os
-from typing import List, Optional
 import pathlib
 
-from database.sqlite import SQLiteDatabase
 from fastapi import APIRouter, Body, Depends, HTTPException, Path, status
 from fastapi.encoders import jsonable_encoder
+
+from database.sqlite import SQLiteDatabase
 from model.biofile import Biofile, FilecontextOptional
 from model.response import (
     BadRequestResponse,
@@ -159,7 +159,7 @@ async def delete_biofile_data_by_id(id: str):
 @router.get(
     "/path/{filepath:path}",
     summary="Retrieve biofiles with a matching path",
-    response_model=List[BiofileResponse],
+    response_model=list[BiofileResponse],
     responses={status.HTTP_404_NOT_FOUND: {"model": NotFoundResponse}},
     response_model_exclude_none=True,
 )
@@ -176,7 +176,7 @@ async def get_biofile_data_by_path(filepath: str = Path(...)):
 @router.get(
     "/hash/{filehash}",
     summary="Retrieve biofiles with a matching hash",
-    response_model=List[BiofileResponse],
+    response_model=list[BiofileResponse],
     responses={status.HTTP_404_NOT_FOUND: {"model": NotFoundResponse}},
     response_model_exclude_none=True,
 )
@@ -252,12 +252,12 @@ async def check_database():
 )
 async def create_filepath(
     experiment_data: FilecontextOptional = Body(...),
-    key_order: Optional[List[str]] = Body(None),
+    key_order: list[str] | None = Body(None),
 ):
     try:
         experiment_data = experiment_data.model_dump(exclude_none=False)
         if key_order is None:
-            key_order: List = [
+            key_order: list = [
                 "species",
                 "origin",
                 "organType",

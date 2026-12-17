@@ -1,6 +1,7 @@
-from typing import Any, Dict
+from typing import Any
 
 import streamlit as st
+
 from core.utils import (
     ANTIBODY_CONJUGATED,
     ANTIBODY_PRIMARY,
@@ -16,7 +17,7 @@ from core.utils import (
 )
 
 
-def session_device_component(experiment_data: Dict[str, Any]):
+def session_device_component(experiment_data: dict[str, Any]):
     experiment_data["labDeviceType"] = st.radio(
         "Device",
         options=DEVICES,
@@ -128,7 +129,7 @@ def if_staining_component(device_dict):
     if case_dict.get("antibodyGroups") is None:
         case_dict["antibodyGroups"] = {}
 
-    def antibody_specification_component(case_dict: Dict[str, Any], key):
+    def antibody_specification_component(case_dict: dict[str, Any], key):
         if case_dict["antibodyGroups"].get(key) is None:
             antibody_group_dict = case_dict["antibodyGroups"][key] = {}
         else:

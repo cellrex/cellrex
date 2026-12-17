@@ -13,13 +13,13 @@ import tempfile
 import time
 from contextlib import contextmanager
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import requests
-from tqdm import tqdm
 from data_generation_utils import generate_dummy_files
 from metadata_generation_utils import generate_metadata_for_files
 from requests.adapters import HTTPAdapter
+from tqdm import tqdm
 from urllib3.util.retry import Retry
 
 logging.basicConfig(
@@ -57,7 +57,7 @@ class PerformanceTracker:
         generation_time: float,
         processing_time: float,
         success_rate: float,
-        additional_metrics: Optional[dict] = None,
+        additional_metrics: dict | None = None,
     ) -> dict:
         self.total_files += files_generated
         self.total_successful += int(files_processed * success_rate)
@@ -182,7 +182,7 @@ class APIPerformanceTracker:
             self.stage_results.append(self.stage_result)
             self.results.append(self.stage_result)
 
-    def query_all_files(self, stage, params: Optional[Dict[str, Any]] = None):
+    def query_all_files(self, stage, params: dict[str, Any] | None = None):
         url = f"{self.base_url}/biofiles/all"
 
         with self.track_request("biofiles/all", stage) as ctx:
@@ -208,7 +208,7 @@ class APIPerformanceTracker:
 
         return data
 
-    def query_file_by_search(self, stage: str, params: Optional[Dict[str, Any]] = None):
+    def query_file_by_search(self, stage: str, params: dict[str, Any] | None = None):
         url = f"{self.base_url}/biofiles/search"
 
         query = {
@@ -318,9 +318,9 @@ def move_file_api(
 
 # --- Main Orchestration ---
 def generate_and_ingest_incrementally(
-    config: Dict[str, Any],
+    config: dict[str, Any],
     output_dir: str,
-    stages: List[int],
+    stages: list[int],
     min_size_kb: int = 10,
     max_size_kb: int = 500,
 ) -> None:
@@ -420,7 +420,7 @@ def generate_and_ingest_incrementally(
                         "offset": 0,
                     },
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - record failure, keep benchmarking
                 print(f"API failed at stage {stage}: {e}")
 
             tracker.record_stage(
@@ -484,8 +484,8 @@ def main():
             min_size_kb=args.min_size_kb,
             max_size_kb=args.max_size_kb,
         )
-    except Exception as e:
-        logger.error("Error running incremental generation: %s", e, exc_info=True)
+    except Exception:
+        logger.exception("Error running incremental generation")
         return 1
     return 0
 

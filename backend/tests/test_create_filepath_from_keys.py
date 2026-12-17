@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from typing import List, Optional
 
 import pytest
 import streamlit as st
@@ -14,8 +13,8 @@ CELL_TYPES = ["Cardiospheres"]
 
 def create_filepath_from_keys(
     input_dict,
-    key_order: Optional[List[str]] = None,
-    input_optionals: Optional[List[str]] = None,
+    key_order: list[str] | None = None,
+    input_optionals: list[str] | None = None,
     base_path: str = "./data",
 ) -> Path:
     """
@@ -241,7 +240,7 @@ def test_key_change_does_not_affect_output(input_dict):
     ]
 
     # Get a list of all keys in the dictionary that are not in the predefined set
-    changeable_keys = [key for key in input_dict.keys() if key not in predefined_keys]
+    changeable_keys = [key for key in input_dict if key not in predefined_keys]
 
     for key in changeable_keys:
         output_with_original_key = create_filepath_from_keys(input_dict)

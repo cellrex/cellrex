@@ -7,7 +7,6 @@ import os
 import pathlib
 import shutil
 import time
-import traceback
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
@@ -19,14 +18,15 @@ from fastapi import (
     status,
 )
 from fastapi.encoders import jsonable_encoder
+from watchdog.events import FileSystemEventHandler
+from watchdog.observers.polling import PollingObserver
+
 from model.filemanagement import FileMove
 from model.response import (
     FileListResponse,
     GeneralResponse,
     NotFoundResponse,
 )
-from watchdog.events import FileSystemEventHandler
-from watchdog.observers.polling import PollingObserver
 
 # Configure logging for Docker
 logging.basicConfig(
@@ -58,7 +58,6 @@ class FileWatcher(FileSystemEventHandler):
             return
 
         # For other events, submit to thread pool
-        global EXECUTOR
         assert EXECUTOR is not None, "Executor not initialized"
 
         if event.is_directory:
@@ -84,7 +83,6 @@ class FileWatcher(FileSystemEventHandler):
         logger.info("Items in upload folder: %s", len(files))
 
         # Use thread pool for parallel processing
-        global EXECUTOR
         assert EXECUTOR is not None, "Executor not initialized"
         futures = []
 
@@ -101,10 +99,8 @@ class FileWatcher(FileSystemEventHandler):
                 if result is not None:
                     HASH_CACHE[result["filename"]] = result
                     logger.info("Added hash for %s", result["filename"])
-            except Exception as e:
-                logger.error(
-                    "Error calculating hash: %s\n%s", e, traceback.format_exc()
-                )
+            except Exception:
+                logger.exception("Error calculating hash")
 
     def calculate_hash(self, filepath, retries=3, delay=2):
         """Calculate hash for a file with optimized parameters."""
@@ -124,7 +120,7 @@ class FileWatcher(FileSystemEventHandler):
                     for byte_block in iter(lambda: f.read(buffer_size), b""):  # pylint: disable=W0640
                         sha256_hash.update(byte_block)
                 break
-            except IOError as e:
+            except OSError as e:
                 if e.errno == errno.EBUSY and attempt < retries - 1:
                     logger.warning("File is busy, retrying in %d seconds...", delay)
                     time.sleep(delay)
@@ -178,7 +174,7 @@ class FileWatcher(FileSystemEventHandler):
                             for byte_block in iter(lambda: f.read(buffer_size), b""):  # pylint: disable=W0640
                                 sha256_hash.update(byte_block)
                         break
-                    except IOError as e:
+                    except OSError as e:
                         if e.errno == errno.EBUSY and attempt < retries - 1:
                             logger.warning(
                                 "File is busy, retrying in %d seconds...", delay
@@ -206,10 +202,8 @@ class FileWatcher(FileSystemEventHandler):
             HASH_CACHE[key] = result
             return result
 
-        except Exception as e:
-            logger.error(
-                "Error calculating folder hash: %s\n%s", e, traceback.format_exc()
-            )
+        except Exception:
+            logger.exception("Error calculating folder hash")
             return None
 
 
@@ -246,8 +240,8 @@ async def lifespan(_app: FastAPI):
         # Yield control back to FastAPI
         yield
 
-    except Exception as e:
-        logger.error("Error during startup: %s\n%s", e, traceback.format_exc())
+    except Exception:
+        logger.exception("Error during startup")
         # Still yield control to allow proper shutdown
         yield
     finally:
@@ -322,7 +316,9 @@ async def get_filesize(filepath: str):
         status.HTTP_404_NOT_FOUND: {"model": NotFoundResponse},
     },
 )
-async def get_upload_files():
+def get_upload_files():
+    # Sync on purpose: FastAPI runs it in a threadpool, so opening files
+    # doesn't block the event loop.
     upload_folder = pathlib.Path(UPLOAD_PATH)
 
     # only add file non-busy files to the list
@@ -341,7 +337,7 @@ async def get_upload_files():
                 file_list.append(f.name)
             else:
                 logger.warning("File %s is not a file or directory.", f.name)
-        except IOError as e:
+        except OSError as e:
             if e.errno == errno.EBUSY:
                 logger.warning("File %s is busy and cannot be accessed.", f.name)
             else:
@@ -415,7 +411,9 @@ async def list_files(filepath: str):
     summary="Move a data file with accompanying metadata json-file",
     responses={status.HTTP_200_OK: {"model": GeneralResponse}},
 )
-async def move_file(file_move: FileMove = Body(...)):
+def move_file(file_move: FileMove = Body(...)):
+    # Sync on purpose: moving large files (possibly across file systems) must
+    # not block the event loop; FastAPI runs sync endpoints in a threadpool.
     try:
         file_move.dstpath.mkdir(parents=True, exist_ok=True)
         # TODO: Check if dstpath is the right path (parent) and not the path to the file itself
@@ -439,7 +437,7 @@ async def move_file(file_move: FileMove = Body(...)):
         logger.info("Moved json from %s to %s", file_move.srcpath, file_move.dstpath)
 
     except Exception as e:
-        logger.error(f"Error moving file: {e}")
+        logger.exception("Error moving file")
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from inspect import signature
-from typing import Dict, List, Tuple
 
 from model.biofile import Biofile
 from model.search import SearchModel
@@ -27,46 +26,38 @@ class DatabaseInterface(ABC):
     @abstractmethod
     async def add_biofile(self, data: Biofile) -> str | None:
         """Add a new biofile into to the database"""
-        pass
 
     @abstractmethod
     async def retrieve_biofiles(
         self, offset: int, limit: int
-    ) -> Tuple[List[Dict], int] | None:
+    ) -> tuple[list[dict], int] | None:
         """Retrieve all biofiles present in the database"""
-        pass
 
     @abstractmethod
-    async def retrieve_biofile_by_id(self, biofile_id: str) -> Dict | None:
+    async def retrieve_biofile_by_id(self, biofile_id: str) -> dict | None:
         """Retrieve a biofile with a matching ID"""
-        pass
 
     @abstractmethod
     async def update_biofile_by_id(self, biofile_id: str, data: Biofile) -> str | None:
         """Update a biofile with a matching ID"""
-        pass
 
     @abstractmethod
     async def delete_biofile_by_id(self, biofile_id: str) -> bool | None:
         """Delete a biofile with a matching ID"""
-        pass
 
     @abstractmethod
-    async def retrieve_biofiles_by_key(self, key: str, val: str) -> List[dict] | None:
+    async def retrieve_biofiles_by_key(self, key: str, val: str) -> list[dict] | None:
         """Retrieve biofiles with a matching path or hash"""
-        pass
 
     @abstractmethod
     async def retrieve_biofiles_by_search(
         self, search: SearchModel, offset: int, limit: int
-    ) -> Tuple[List[Dict], int]:
+    ) -> tuple[list[dict], int]:
         """Retrieve biofiles with a matching search query"""
-        pass
 
     @abstractmethod
     async def check_database(self) -> bool | None:
         """Check if the database is available"""
-        pass
 
     @classmethod
     def delete_none(cls, _dict):

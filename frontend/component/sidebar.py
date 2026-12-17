@@ -1,12 +1,13 @@
 import json
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Any
 
 import streamlit as st
+
 from core.utils_json import DateTimeDecoder, DateTimeEncoder
 
 
-def sidebar_upload_component() -> Optional[Dict[str, Any]]:
+def sidebar_upload_component() -> dict[str, Any] | None:
     st.sidebar.subheader("Select template")
     uploaded_file = st.sidebar.file_uploader("Import template data.", type=["json"])
     if uploaded_file is not None:
@@ -21,7 +22,7 @@ def sidebar_upload_component() -> Optional[Dict[str, Any]]:
     return None
 
 
-def sidebar_download_component(json_data: Dict[str, Any]):
+def sidebar_download_component(json_data: dict[str, Any]):
     assert json_data is not None, "JSON data must not be None!"
 
     st.sidebar.subheader("Save template")

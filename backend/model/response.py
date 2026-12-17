@@ -1,17 +1,18 @@
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
+
+from pydantic import BaseModel, Field, field_validator
 
 from model.biofile import Biofile, Filecontext
-from pydantic import BaseModel, Field, field_validator
 
 
 class GeneralResponse(BaseModel):
-    data: Dict[str, Union[Any, List[Biofile]]]
+    data: dict[str, Any | list[Biofile]]
     code: int
     message: str
 
 
 class BiofileResponse(BaseModel, extra="forbid"):
-    id: Optional[str] = Field(default=None, alias="_id")
+    id: str | None = Field(default=None, alias="_id")
     filecontext: Filecontext = None
     filepath: str = None
     filesize: int = None
@@ -25,7 +26,7 @@ class BiofileResponse(BaseModel, extra="forbid"):
 
 
 class FileListResponse(BaseModel):
-    data: List[str]
+    data: list[str]
     code: int
     message: str
 
@@ -66,7 +67,7 @@ class PaginationParams(BaseModel):
 
 
 class PaginatedResponse(BaseModel):
-    items: List[BiofileResponse]
+    items: list[BiofileResponse]
     total: int
     offset: int
     limit: int
