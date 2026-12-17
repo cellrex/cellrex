@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.14"
       - run: pip install pre-commit
       - run: pre-commit run --all-files --show-diff-on-failure
 
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11" # matches the Docker base images
+          python-version: "3.14" # matches the Docker base images
           cache: pip
           cache-dependency-path: |
             backend/requirements.txt
@@ -61,17 +61,8 @@ jobs:
           LOCAL_PATH_SQLITE=$base/sqlite
           ENV
       - run: docker compose build
-      - run: docker compose up -d
-      - name: Wait for backend and frontend
-        run: |
-          for i in $(seq 1 60); do
-            if curl -fsS http://localhost:8000/v1/biofiles/check/database \
-               && curl -fsS http://localhost:8501/_stcore/health; then
-              echo; echo "Stack is up"; exit 0
-            fi
-            sleep 2
-          done
-          echo "Stack did not become healthy"; exit 1
+      - name: Start stack and wait for health checks
+        run: docker compose up -d --wait --wait-timeout 180
       - name: Frontend can reach backend inside the network
         run: docker compose exec -T frontend python -c "import urllib.request; urllib.request.urlopen('http://cellrex-backend:8000/config/labdata.yml')"
       - name: Logs
