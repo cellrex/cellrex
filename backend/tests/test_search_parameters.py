@@ -49,7 +49,9 @@ def _search(client, body):
 def test_values_with_quotes_are_found(client, body):
     response = _search(client, body)
     assert response.status_code == 200, response.text
-    assert [item["filepath"] for item in response.json()["items"]] == ["search/obrien.h5"]
+    assert [item["filepath"] for item in response.json()["items"]] == [
+        "search/obrien.h5"
+    ]
 
 
 @pytest.mark.usefixtures("seeded")
@@ -67,3 +69,25 @@ def test_injected_sql_is_only_a_value(client, body):
     response = _search(client, body)
     assert response.status_code == 404, response.text
     assert client.get(f"{API}/biofiles/all").json()["total"] >= 2
+
+
+def test_search_by_protocol(client, filecontext):
+    for name, protocols in [
+        ("proto_a", ["Protocol A"]),
+        ("proto_ab", ["Protocol A", "B"]),
+    ]:
+        client.post(
+            f"{API}/biofiles/",
+            json={
+                "filecontext": {**filecontext, "protocolNames": protocols},
+                "filepath": f"search/{name}.h5",
+                "filesize": 1,
+                "filehash": f"hash-{name}",
+                "filetype": "h5",
+            },
+        )
+    response = _search(client, {"protocolNames": ["B"]})
+    assert response.status_code == 200, response.text
+    assert [item["filepath"] for item in response.json()["items"]] == [
+        "search/proto_ab.h5"
+    ]

@@ -233,7 +233,7 @@ class SQLiteDatabase(DatabaseInterface):
             "organType",
             "cellType",
             "brainRegion",
-            "protocolName",
+            "protocolNames",
             "keywords",
             "experimenter",
             "lab",
