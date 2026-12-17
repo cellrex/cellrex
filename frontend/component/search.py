@@ -74,7 +74,7 @@ def subject_row(search_data, col_args):
         "Brain region", options=BRAIN_REGIONS
     )
 
-    search_data["protocolName"] = row_cols[5].multiselect(
+    search_data["protocolNames"] = row_cols[5].multiselect(
         "Protocol",
         options=PROTOCOLS,
     )
