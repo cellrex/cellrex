@@ -1,11 +1,9 @@
 # Backend
-fastapi==0.109.0
-uvicorn==0.27.0
-motor==3.3.2
+fastapi==0.168.2
+uvicorn==0.58.0
+PyYAML==6.0.4
 
-PyYAML>=6.0
+watchdog==7.1.1
 
-watchdog==4.0.0
-
-SQLAlchemy[asyncio]==2.0.25
-aiosqlite==0.19.0
+SQLAlchemy[asyncio]==2.1.10
+aiosqlite==0.22.1

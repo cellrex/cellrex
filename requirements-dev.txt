@@ -6,6 +6,6 @@
 ruff==0.3.4  # keep in sync with .pre-commit-config.yaml
 pre-commit==4.7.0
 pytest==8.1.1
-httpx<0.28  # starlette<0.37 TestClient is incompatible with httpx>=0.28
+httpx2==2.18.1  # used by Starlette's TestClient
 locust==2.37.7
 tqdm==4.67.1
