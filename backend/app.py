@@ -1,6 +1,5 @@
 import logging
 
-from bson.errors import InvalidId
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -58,18 +57,6 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     return JSONResponse(
         status_code=422,
         content={"detail": [str(e) for e in exc.errors()], "body": str(exc.body)},
-    )
-
-
-@app.exception_handler(InvalidId)
-async def invalidId_exception_handler(request: Request, exc: InvalidId):
-    # Log the error details
-    logging.error("InvalidId error for %s: %s", request.url.path, str(exc))
-
-    # Return the response as JSON
-    return JSONResponse(
-        status_code=400,
-        content={"detail": str(exc)},
     )
 
 

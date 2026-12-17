@@ -115,3 +115,40 @@ def test_filemanagement_upload_folder(client, upload_file):
 
     size = client.get(f"{API}/filemanagement/filesize/upload/{upload_file.name}")
     assert size.status_code == 200, size.text
+
+
+def test_unknown_ids_and_keys_return_404(client):
+    for path in (
+        "/biofiles/id/does-not-exist",
+        "/biofiles/id/999999999",
+        "/biofiles/path/does/not/exist.h5",
+        "/biofiles/hash/does-not-exist",
+    ):
+        response = client.get(f"{API}{path}")
+        assert response.status_code == 404, (path, response.text)
+        assert response.json()["detail"]["code"] == 404
+
+    response = client.delete(f"{API}/biofiles/id/does-not-exist")
+    assert response.status_code == 404
+
+
+def test_invalid_pagination_is_rejected(client):
+    response = client.get(f"{API}/biofiles/all", params={"limit": 0})
+    assert response.status_code == 422
+
+
+def test_offset_beyond_total_is_bad_request(client, make_biofile):
+    client.post(f"{API}/biofiles/", json=make_biofile(_new_path()))
+    response = client.get(f"{API}/biofiles/all", params={"offset": 10_000_000})
+    assert response.status_code == 400
+
+
+def test_upsert_on_same_filepath(client, make_biofile):
+    filepath = _new_path()
+    first = client.post(f"{API}/biofiles/", json=make_biofile(filepath, "h1"))
+    second = client.post(f"{API}/biofiles/", json=make_biofile(filepath, "h2"))
+    assert first.status_code == second.status_code == 201
+
+    matches = client.get(f"{API}/biofiles/path/{filepath}").json()
+    assert len(matches) == 1
+    assert matches[0]["filehash"] == "h2"

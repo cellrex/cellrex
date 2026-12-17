@@ -136,9 +136,9 @@ class Filecontext(BaseModel, extra="forbid"):
     protocolNames: Optional[List[str]] = None
     cellID: Optional[str] = None
     protocols: Optional[Dict[str, Protocol]] = None
-    keywords: List[str] = Field(..., min_items=1)
-    experimenter: List[str] = Field(..., min_items=1)
-    lab: List[str] = Field(..., min_items=1)
+    keywords: List[str] = Field(..., min_length=1)
+    experimenter: List[str] = Field(..., min_length=1)
+    lab: List[str] = Field(..., min_length=1)
     date: str = ...
     time: Optional[str] = None
     experimentName: str = ...
