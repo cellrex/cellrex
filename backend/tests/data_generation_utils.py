@@ -10,6 +10,7 @@ import string
 import time
 from datetime import datetime
 from pathlib import Path
+
 from tqdm import tqdm
 
 logging.basicConfig(

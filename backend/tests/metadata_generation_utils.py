@@ -12,7 +12,7 @@ import secrets
 import sys
 from datetime import date, datetime, time, timedelta
 from json import JSONEncoder
-from typing import Any, Dict, List
+from typing import Any
 
 import numpy as np
 import requests
@@ -20,8 +20,8 @@ import yaml
 from data_generation_utils import generate_dummy_files
 from pydantic import ValidationError
 from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from tqdm import tqdm
+from urllib3.util.retry import Retry
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))
 from model.biofile import (  # pylint: disable=wrong-import-position,import-error
@@ -70,7 +70,7 @@ def softmax(x: np.ndarray) -> np.ndarray:
     return e_x / e_x.sum()
 
 
-def load_config(config_path: str) -> Dict[str, Any]:
+def load_config(config_path: str) -> dict[str, Any]:
     """
     Load configuration from YAML file.
 
@@ -89,8 +89,8 @@ def load_config(config_path: str) -> Dict[str, Any]:
 
 
 def generate_metadata_for_files(
-    config: Dict[str, Any], filepaths: List[pathlib.Path]
-) -> List[Dict[str, Any]]:
+    config: dict[str, Any], filepaths: list[pathlib.Path]
+) -> list[dict[str, Any]]:
     """
     Generate metadata for a list of files based on the provided config.
 

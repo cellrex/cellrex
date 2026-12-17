@@ -5,9 +5,9 @@ This tab is used to display the data in the database in a dashboard format.
 """
 
 import pandas as pd
-import streamlit as st
 import plotly.express as px
 import plotly.graph_objs as go
+import streamlit as st
 from plotly.subplots import make_subplots
 
 from component.sidebar import sidebar_logo_component

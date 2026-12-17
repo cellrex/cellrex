@@ -19,14 +19,15 @@ from fastapi import (
     status,
 )
 from fastapi.encoders import jsonable_encoder
+from watchdog.events import FileSystemEventHandler
+from watchdog.observers.polling import PollingObserver
+
 from model.filemanagement import FileMove
 from model.response import (
     FileListResponse,
     GeneralResponse,
     NotFoundResponse,
 )
-from watchdog.events import FileSystemEventHandler
-from watchdog.observers.polling import PollingObserver
 
 # Configure logging for Docker
 logging.basicConfig(
@@ -124,7 +125,7 @@ class FileWatcher(FileSystemEventHandler):
                     for byte_block in iter(lambda: f.read(buffer_size), b""):  # pylint: disable=W0640
                         sha256_hash.update(byte_block)
                 break
-            except IOError as e:
+            except OSError as e:
                 if e.errno == errno.EBUSY and attempt < retries - 1:
                     logger.warning("File is busy, retrying in %d seconds...", delay)
                     time.sleep(delay)
@@ -178,7 +179,7 @@ class FileWatcher(FileSystemEventHandler):
                             for byte_block in iter(lambda: f.read(buffer_size), b""):  # pylint: disable=W0640
                                 sha256_hash.update(byte_block)
                         break
-                    except IOError as e:
+                    except OSError as e:
                         if e.errno == errno.EBUSY and attempt < retries - 1:
                             logger.warning(
                                 "File is busy, retrying in %d seconds...", delay
@@ -341,7 +342,7 @@ async def get_upload_files():
                 file_list.append(f.name)
             else:
                 logger.warning("File %s is not a file or directory.", f.name)
-        except IOError as e:
+        except OSError as e:
             if e.errno == errno.EBUSY:
                 logger.warning("File %s is busy and cannot be accessed.", f.name)
             else:

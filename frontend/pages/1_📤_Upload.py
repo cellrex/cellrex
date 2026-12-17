@@ -6,20 +6,22 @@ The metadata is stored in a JSON file and the file is moved to a specified
 location. The metadata is also stored in a SQLite database.
 """
 
-from typing import Any, Dict, Union
 from pathlib import Path
+from typing import Any
+
 import streamlit as st
+
 from component.device import session_device_component
 from component.filechooser import sticky_file_component
 from component.general import (
+    check_empty_upload_folder,
+    output_check_component,
+    output_filepath_component,
+    output_submit_component,
     session_metadata_component,
     session_notes_component,
     subject_meta_protocol_cellid_component,
     subject_specification_component,
-    output_filepath_component,
-    output_check_component,
-    check_empty_upload_folder,
-    output_submit_component,
 )
 from component.influence import influence_meta_specification_component
 from component.sidebar import (
@@ -43,7 +45,7 @@ if experiment_data_from_template is None:
         "No template is selected! "
         "Have a look into the sidebar to select one or start from scratch. :slightly_smiling_face:"
     )
-    experiment_data: Dict[str, Any] = {}
+    experiment_data: dict[str, Any] = {}
 else:
     experiment_data = experiment_data_from_template
 
@@ -59,7 +61,7 @@ if not upload_path.exists():
     st.stop()
 
 # Sticky file component to select the file to be specified
-filename: Union[str | None] = sticky_file_component(search_path=upload_path)
+filename: str | None = sticky_file_component(search_path=upload_path)
 
 if filename is not None:
     # Delegate to the correct file handler

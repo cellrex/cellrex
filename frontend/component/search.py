@@ -1,6 +1,7 @@
 from datetime import date
 
 import streamlit as st
+
 from core.utils import (
     BRAIN_REGIONS,
     CELL_TYPE,

@@ -1,8 +1,13 @@
 # Matches the Python version of the Docker images.
 target-version = "py314"
+# Lets import sorting recognise backend/frontend packages as first-party.
+src = ["backend", "frontend"]
 
-[lint]
-# Ruff's classic default rule set. Newer ruff versions enable many more rules
-# by default; adopting those (e.g. "UP", "I", "B", "SIM") is a separate,
-# deliberate change rather than a side effect of a version bump.
-select = ["E4", "E7", "E9", "F"]
+[lint.flake8-bugbear]
+# FastAPI's dependency/parameter declarations are meant to be called in defaults.
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Depends",
+    "fastapi.Path",
+    "fastapi.Query",
+]

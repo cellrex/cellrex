@@ -1,11 +1,11 @@
 from pathlib import Path
-from typing import Optional
 
 import streamlit as st
+
 from core.utils import get_request
 
 
-def sticky_file_component(search_path: str = "upload") -> Optional[Path]:
+def sticky_file_component(search_path: str = "upload") -> Path | None:
     # The keyed container gets the stable CSS class "st-key-sticky_file_header".
     # Only its direct wrapper is made sticky, so the selectbox and the divider
     # move as one block (previously several nested elements were each sticky,

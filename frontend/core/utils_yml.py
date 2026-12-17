@@ -3,10 +3,8 @@ This module contains functions for parsing YAML files
 describing specific data used in the lab.
 """
 
-from typing import Dict, Union
-
-import yaml
 import requests
+import yaml
 
 from core.utils_labdata import PrefillDict, PrefillList
 
@@ -23,7 +21,7 @@ def custom_dict_constructor(loader, node):
 
 def parse_labdata(
     labdata_file: str,
-) -> Dict[str, Union[PrefillDict, PrefillList]]:
+) -> dict[str, PrefillDict | PrefillList]:
     # Add the custom constructor to the YAML loader
     yaml.SafeLoader.add_constructor("tag:yaml.org,2002:seq", custom_list_constructor)
     yaml.SafeLoader.add_constructor("tag:yaml.org,2002:map", custom_dict_constructor)
@@ -42,6 +40,6 @@ def parse_labdata(
         data = {}
 
     # Change type of top-level mapping
-    labdata: Dict[str, Union[PrefillDict, PrefillList]] = dict(data)
+    labdata: dict[str, PrefillDict | PrefillList] = dict(data)
 
     return labdata

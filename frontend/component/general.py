@@ -1,19 +1,10 @@
-from datetime import datetime
 import json
-from typing import Any, Dict
+from datetime import datetime
 from pathlib import Path
+from typing import Any
+
 import streamlit as st
-from core.utils import (
-    check_existence_of_filepath,
-    create_db_entry,
-    post_request,
-    read_protocol_file,
-    get_request,
-    get_hash_calc,
-    get_file_paths_of_existing_hash,
-)
-from core.utils_labdata import PrefillList
-from core.utils_json import DateTimeEncoder
+
 from core.utils import (
     BRAIN_REGIONS,
     CELL_TYPE,
@@ -25,13 +16,22 @@ from core.utils import (
     ORIGIN,
     PROTOCOLS,
     SPECIES,
+    check_existence_of_filepath,
+    create_db_entry,
+    get_file_paths_of_existing_hash,
+    get_hash_calc,
+    get_request,
+    post_request,
+    read_protocol_file,
 )
+from core.utils_json import DateTimeEncoder
+from core.utils_labdata import PrefillList
 
 data_path = Path("data")
 upload_path = Path("upload")
 
 
-def subject_specification_component(experiment_data: Dict[str, Any]):
+def subject_specification_component(experiment_data: dict[str, Any]):
     experiment_data["species"] = st.radio(
         "Species",
         options=SPECIES,
@@ -70,7 +70,7 @@ def subject_specification_component(experiment_data: Dict[str, Any]):
         )
 
 
-def subject_protocol_component(experiment_data: Dict[str, Any], key):
+def subject_protocol_component(experiment_data: dict[str, Any], key):
     if experiment_data["protocols"].get(key) is None:
         protocol_dict = experiment_data["protocols"][key] = {
             "name": key,
@@ -100,7 +100,7 @@ def subject_protocol_component(experiment_data: Dict[str, Any], key):
             st.warning("No protocol text available.")
 
 
-def subject_meta_protocol_cellid_component(experiment_data: Dict[str, Any]):
+def subject_meta_protocol_cellid_component(experiment_data: dict[str, Any]):
     experiment_data["protocolNames"] = st.multiselect(
         "Protocol name",
         options=PROTOCOLS.keys(),
@@ -143,7 +143,7 @@ def subject_meta_protocol_cellid_component(experiment_data: Dict[str, Any]):
     )
 
 
-def session_metadata_component(experiment_data: Dict[str, Any]):
+def session_metadata_component(experiment_data: dict[str, Any]):
     experiment_data["keywords"] = st.multiselect(
         "Keywords(s)",
         options=KEYWORDS,
@@ -272,7 +272,7 @@ def session_metadata_component(experiment_data: Dict[str, Any]):
     # sample rate (not required!)
 
 
-def session_notes_component(experiment_data: Dict[str, Any]):
+def session_notes_component(experiment_data: dict[str, Any]):
     experiment_data["notes"] = st.text_area(
         label="Notes", placeholder="Notes about the experiment", height=100
     )
@@ -294,7 +294,7 @@ def session_notes_component(experiment_data: Dict[str, Any]):
     experiment_data["creationDate"] = datetime.now()
 
 
-def output_filepath_component(experiment_data: Dict[str, Any], filename):
+def output_filepath_component(experiment_data: dict[str, Any], filename):
     st.write(
         "The following path will be used to save the file. The template is given in blue while the actual path is given in red:"
     )
@@ -340,7 +340,7 @@ def check_empty_upload_folder(filename):
 
 
 def output_check_component(
-    experiment_data: Dict[str, Any], complete_filepath, filename
+    experiment_data: dict[str, Any], complete_filepath, filename
 ):
     for i in range(1, experiment_data.get("numInfluenceGroups") + 1):
         if not experiment_data["influenceGroups"].get(f"influenceGroup{i}"):
@@ -409,7 +409,7 @@ def output_check_component(
 
 
 def output_submit_component(
-    experiment_data: Dict[str, Any],
+    experiment_data: dict[str, Any],
     complete_filepath,
     filename,
     filesize_info,

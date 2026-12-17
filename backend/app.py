@@ -4,9 +4,10 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+
 from router.biofiles import router as BiofilesRouter
-from router.filemanagement import router as FilemanagementRouter
 from router.filemanagement import lifespan
+from router.filemanagement import router as FilemanagementRouter
 
 description = """
 This is the API for the CellRex project. It is a FastAPI application that provides endpoints for uploading and managing biofiles.

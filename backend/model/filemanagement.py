@@ -1,7 +1,8 @@
 from pathlib import Path
 
-from model.biofile import Filecontext
 from pydantic import BaseModel
+
+from model.biofile import Filecontext
 
 
 class FileMove(BaseModel):

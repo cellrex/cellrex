@@ -1,12 +1,13 @@
 from abc import ABC
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
 import streamlit as st
 
 
 class FileHandler(ABC):
     def __init__(self, filename: Path) -> None:
-        self.file_metadata: Dict[str, Any] = {}
+        self.file_metadata: dict[str, Any] = {}
 
         self.filename = filename
 
@@ -38,8 +39,6 @@ class CSVHandler(FileHandler):
 
     def parse_csv(self):
         """Parses the CSV file and returns the data as a dictionary."""
-        pass
 
     def write_csv(self):
         """Writes the data to the CSV file."""
-        pass

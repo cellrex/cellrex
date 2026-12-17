@@ -9,8 +9,13 @@ import json
 
 import pandas as pd
 import streamlit as st
-from component.search import session_general_row  # make_divider,
-from component.search import device_row, session_influence_row, subject_row
+
+from component.search import (
+    device_row,
+    session_general_row,  # make_divider,
+    session_influence_row,
+    subject_row,
+)
 from component.sidebar import sidebar_logo_component
 from core.utils import check_backend, post_request
 from core.utils_json import DateTimeEncoder
