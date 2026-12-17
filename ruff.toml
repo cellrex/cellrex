@@ -1,5 +1,5 @@
 # Matches the Python version of the Docker images.
-target-version = "py311"
+target-version = "py314"
 
 [lint]
 # Ruff's classic default rule set. Newer ruff versions enable many more rules

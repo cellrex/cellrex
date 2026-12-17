@@ -1,0 +1,12 @@
+# Keep images small and free of local state
+tests/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+data/
+upload/
+sqlite/
+config/
+protocols/
+Dockerfile
+.dockerignore
