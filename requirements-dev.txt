@@ -1,11 +1,10 @@
-# Application (install both for the full test suite)
--r backend/requirements.txt
--r frontend/requirements.txt
-
-# Development
-ruff==0.3.4  # keep in sync with .pre-commit-config.yaml
+# Development tools only. App requirements live in backend/ and frontend/;
+# for the full test suite install all three:
+#   pip install -r backend/requirements.txt -r frontend/requirements.txt -r requirements-dev.txt
+# (Kept separate so Dependabot doesn't propose the same update twice.)
+# Ruff is pinned in .pre-commit-config.yaml and run via pre-commit.
 pre-commit==4.7.0
-pytest==8.1.1
+pytest==9.2.0
 httpx2==2.18.1  # used by Starlette's TestClient
-locust==2.37.7
-tqdm==4.67.1
+locust==2.48.0
+tqdm==4.70.2
