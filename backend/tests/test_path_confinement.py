@@ -41,7 +41,10 @@ def test_read_endpoints_accept_paths_inside_roots(client, workdir):
     (workdir / "upload" / "inside.txt").write_text("x")
     assert client.get(f"{API}/filemanagement/exists/data/inside").status_code == 200
     assert client.get(f"{API}/filemanagement/list/data").status_code == 200
-    assert client.get(f"{API}/filemanagement/filesize/upload/inside.txt").status_code == 200
+    assert (
+        client.get(f"{API}/filemanagement/filesize/upload/inside.txt").status_code
+        == 200
+    )
 
 
 @pytest.mark.parametrize(
@@ -79,3 +82,20 @@ def test_create_filepath_rejects_traversal(client, filecontext, experiment_name)
         f"{API}/biofiles/filepath", json={"experiment_data": filecontext}
     )
     assert response.status_code == 400, response.text
+
+
+def test_move_with_relative_paths_as_sent_by_frontend(client, workdir, filecontext):
+    (workdir / "upload" / "frontend_style.h5").write_bytes(b"x" * 10)
+    response = client.post(
+        f"{API}/filemanagement/move",
+        json={
+            "filename": "frontend_style.h5",
+            "srcpath": "upload",
+            "dstpath": "data/Human/Primary/exp_x/sID1",
+            "filecontext": filecontext,
+        },
+    )
+    assert response.status_code == 200, response.text
+    moved = workdir / "data" / "Human" / "Primary" / "exp_x" / "sID1"
+    assert (moved / "frontend_style.h5").exists()
+    assert (moved / "frontend_style.h5.json").exists()

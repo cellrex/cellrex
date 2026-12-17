@@ -281,7 +281,11 @@ async def create_filepath(
             # Skip keys that have already been processed
             if key in ["ageDIV", "ageDAP"]:
                 continue
-            elif key == "influenceGroups":
+            # Every other path component is required; a missing value would
+            # otherwise become a folder literally named "None".
+            if key != "influence" and experiment_data.get(key) is None:
+                raise KeyError(f"Key '{key}' is missing in experiment_data.")
+            if key == "influenceGroups":
                 influence_groups_dict = [
                     experiment_data["influenceGroups"][key]
                     for key in experiment_data["influenceGroups"]
