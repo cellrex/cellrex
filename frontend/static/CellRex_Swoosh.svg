@@ -14,6 +14,11 @@
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
+  <style>
+    /* adapt to the embedding page's light/dark colour scheme */
+    :root { --cellrex-logo-fill: #2d2d2d; }
+    @media (prefers-color-scheme: dark) { :root { --cellrex-logo-fill: #e6e6e6; } }
+  </style>
   <sodipodi:namedview
      id="namedview7"
      pagecolor="#ffffff"
@@ -34,7 +39,7 @@
      transform="translate(-63.19676,-116.61666)">
     <text
        xml:space="preserve"
-       style="font-weight:600;font-size:16.9333px;font-family:'Victor Mono';-inkscape-font-specification:'Victor Mono Semi-Bold';text-align:center;text-anchor:middle;fill:#2d2d2d;stroke-width:0.396875;stroke-linecap:square;stroke-linejoin:round;paint-order:stroke markers fill"
+       style="font-weight:600;font-size:16.9333px;font-family:'Victor Mono';-inkscape-font-specification:'Victor Mono Semi-Bold';text-align:center;text-anchor:middle;fill:var(--cellrex-logo-fill);stroke-width:0.396875;stroke-linecap:square;stroke-linejoin:round;paint-order:stroke markers fill"
        x="94.877396"
        y="129.14729"
        id="text236"><tspan

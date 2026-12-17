@@ -43,7 +43,10 @@ class Backend:
                 "experimenter": [f"User{i % 4}"],
                 "labDeviceType": devices[i % len(devices)],
                 "date": f"2024-0{1 + i % 9}-1{i % 9}",
-                "creationDate": f"2024-0{1 + i % 9}-2{i % 9}T10:00:00",
+                # Real uploads store datetime.now().isoformat() (with microseconds);
+                # mix both forms, as found in real databases.
+                "creationDate": f"2024-0{1 + i % 9}-2{i % 9}T10:00:00"
+                + (".613656" if i % 2 else ""),
             }
             payload = {
                 "filecontext": filecontext,

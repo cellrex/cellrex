@@ -82,7 +82,7 @@ if response.status_code == 200:
         df_date = df_date.value_counts().reset_index().sort_values("date")
 
         df_upload = df["creationDate"]
-        df_upload = pd.to_datetime(df_upload)
+        df_upload = pd.to_datetime(df_upload, format="ISO8601")
         df_upload = (
             df_upload.dt.date.value_counts().reset_index().sort_values("creationDate")
         )

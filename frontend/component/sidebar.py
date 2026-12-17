@@ -7,7 +7,7 @@ from core.utils_json import DateTimeDecoder, DateTimeEncoder
 
 
 def sidebar_upload_component() -> Optional[Dict[str, Any]]:
-    st.sidebar.subheader(":black[Select template]")
+    st.sidebar.subheader("Select template")
     uploaded_file = st.sidebar.file_uploader("Import template data.", type=["json"])
     if uploaded_file is not None:
         file_content = uploaded_file.read()
@@ -24,7 +24,7 @@ def sidebar_upload_component() -> Optional[Dict[str, Any]]:
 def sidebar_download_component(json_data: Dict[str, Any]):
     assert json_data is not None, "JSON data must not be None!"
 
-    st.sidebar.subheader(":black[Save template]")
+    st.sidebar.subheader("Save template")
     template_name = st.sidebar.text_input(
         "Filename for saving the template",
         value=f"template_{datetime.now().strftime('%Y-%m-%d_%H-%M')}.json",

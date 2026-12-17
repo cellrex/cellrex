@@ -40,10 +40,3 @@ with col2:
         "3. **Dashboard**: Here you can see an overview of all your files. (This is still a work in progress.)"
     )
     st.write("You can navigate to these sections using the sidebar on the left.")
-
-st.write("### For Firefox users")
-st.write(
-    "To enable all functionality: \n",
-    "Go to [about\\:config](about:config) in your browser search bar and search for **layout.css.has-selector.enabled**. ",
-    "Set this to **true** and you should be able to see all functionality.",
-)

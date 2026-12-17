@@ -6,31 +6,27 @@ from core.utils import get_request
 
 
 def sticky_file_component(search_path: str = "upload") -> Optional[Path]:
-    header = st.container()
+    # The keyed container gets the stable CSS class "st-key-sticky_file_header".
+    # Only its direct wrapper is made sticky, so the selectbox and the divider
+    # move as one block (previously several nested elements were each sticky,
+    # letting scrolled content slip between the divider and the selectbox).
+    header = st.container(key="sticky_file_header")
     header_con = header.empty()
 
-    # Custom CSS for the sticky header
-    # BUG: Currently dark theme is not supported for automatic switching
-    # see: https://discuss.streamlit.io/t/check-if-the-app-is-in-dark-mode-or-light-mode-at-runtime/20222/3
-    header.write("""<div class='fixed-header'/>""", unsafe_allow_html=True)
-    st.markdown(
+    st.html(
         """
     <style>
-        div[data-testid="stVerticalBlock"] div:has(div.fixed-header) {
+        div:has(> .st-key-sticky_file_header) {
             position: sticky;
-            top: 2.875rem;
-            background-color: white;
+            top: 3.75rem;  /* height of Streamlit's top toolbar */
             z-index: 999;
+            /* follow the active light/dark theme (Streamlit default backgrounds) */
+            background-color: light-dark(rgb(255, 255, 255), rgb(23, 22, 20));
+            padding-bottom: 0.75rem;
+            border-bottom: 1.5px solid rgb(255, 75, 75);
         }
-    
-        .fixed-header {
-            border-bottom: 1.5px solid red;
-        }
-
-        */
     </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     # Get the list of files in the upload folder
