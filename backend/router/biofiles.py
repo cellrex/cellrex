@@ -340,6 +340,14 @@ async def create_filepath(
             detail=f"Error creating file path: {e}",
         ) from e
 
+    # Metadata values become folder names; they must not leave the data folder.
+    if experiment_path.is_absolute() or ".." in experiment_path.parts:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid file path '{experiment_path}': metadata values must "
+            "not contain '..' or start with '/'.",
+        )
+
     return GeneralResponse(
         data={"experiment_path": experiment_path},
         message="Experiment path retrieved successfully",
