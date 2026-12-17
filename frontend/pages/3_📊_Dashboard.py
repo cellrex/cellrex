@@ -19,7 +19,13 @@ st.set_page_config(page_title="Dashboard", page_icon=":microbe:", layout="wide")
 p_width = 350
 p_height = 300
 gap = "small"
-legend = dict(orientation="h", yanchor="bottom", y=1.2, xanchor="center", x=0.5)
+legend = {
+    "orientation": "h",
+    "yanchor": "bottom",
+    "y": 1.2,
+    "xanchor": "center",
+    "x": 0.5,
+}
 theme = "streamlit"
 
 sidebar_logo_component()
@@ -159,7 +165,7 @@ if response.status_code == 200:
             title_text="Species",
             width=p_width,
             height=p_height,
-            yaxis=dict(title=None, showticklabels=True),
+            yaxis={"title": None, "showticklabels": True},
         )
         st.plotly_chart(fig, theme=theme)
 
@@ -170,7 +176,7 @@ if response.status_code == 200:
             title_text="Experimenter",
             width=p_width,
             height=p_height,
-            yaxis=dict(title=None, showticklabels=True),
+            yaxis={"title": None, "showticklabels": True},
         )
         st.plotly_chart(fig, theme=theme)
 
@@ -181,7 +187,7 @@ if response.status_code == 200:
             title_text="Device",
             width=p_width,
             height=p_height,
-            yaxis=dict(title=None, showticklabels=True),
+            yaxis={"title": None, "showticklabels": True},
         )
         st.plotly_chart(fig, theme=theme)
 

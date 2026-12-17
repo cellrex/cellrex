@@ -5,6 +5,7 @@ temporary SQLite database so that dependency upgrades (FastAPI, Pydantic,
 SQLAlchemy, Starlette, ...) that break request handling are caught in CI.
 """
 
+import json
 import uuid
 
 API = "/v1"
@@ -152,3 +153,38 @@ def test_upsert_on_same_filepath(client, make_biofile):
     matches = client.get(f"{API}/biofiles/path/{filepath}").json()
     assert len(matches) == 1
     assert matches[0]["filehash"] == "h2"
+
+
+def test_move_file_with_metadata(client, workdir, filecontext):
+    src = workdir / "upload"
+    (src / "to_move.h5").write_bytes(b"\0" * 1024)
+    dst = workdir / "data" / "Human" / "moved"
+
+    response = client.post(
+        f"{API}/filemanagement/move",
+        json={
+            "filename": "to_move.h5",
+            "srcpath": str(src),
+            "dstpath": str(dst),
+            "filecontext": filecontext,
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    assert not (src / "to_move.h5").exists()
+    assert (dst / "to_move.h5").stat().st_size == 1024
+    metadata = json.loads((dst / "to_move.h5.json").read_text())
+    assert metadata["species"] == "Human"
+
+
+def test_move_missing_file_returns_500(client, workdir, filecontext):
+    response = client.post(
+        f"{API}/filemanagement/move",
+        json={
+            "filename": "does_not_exist.h5",
+            "srcpath": str(workdir / "upload"),
+            "dstpath": str(workdir / "data" / "nowhere"),
+            "filecontext": filecontext,
+        },
+    )
+    assert response.status_code == 500

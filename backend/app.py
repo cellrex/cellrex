@@ -9,6 +9,8 @@ from router.biofiles import router as BiofilesRouter
 from router.filemanagement import lifespan
 from router.filemanagement import router as FilemanagementRouter
 
+logger = logging.getLogger(__name__)
+
 description = """
 This is the API for the CellRex project. It is a FastAPI application that provides endpoints for uploading and managing biofiles.
 
@@ -52,7 +54,7 @@ app = FastAPI(
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     # Log the error details
-    logging.error("Validation error for %s: %s", request.url.path, exc.errors())
+    logger.error("Validation error for %s: %s", request.url.path, exc.errors())
 
     # Return the response as JSON
     return JSONResponse(

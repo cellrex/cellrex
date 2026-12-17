@@ -125,9 +125,7 @@ def get_hash_calc(filename: str):
 
 def check_backend():
     response = get_request("biofiles", "check", "database")
-    if response.status_code == 200:
-        return True
-    return False
+    return response.status_code == 200
 
 
 def create_db_entry(path_to_filename, experiment_data, file_size, file_hash):

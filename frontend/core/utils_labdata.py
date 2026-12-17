@@ -20,7 +20,10 @@ class PrefillList(list):
             return default
 
     def getlistdefault(
-        self, elem: str, experiment_data: dict[str, Any], default: list[str] = None
+        self,
+        elem: str,
+        experiment_data: dict[str, Any],
+        default: list[str] | None = None,
     ) -> list[str]:
         try:
             if isinstance(experiment_data[elem], list):
@@ -52,7 +55,7 @@ class PrefillDict(dict):
             return default
 
     def getlistdefault(
-        self, elems: str, experiment_data: dict[str, Any], default: list = None
+        self, elems: str, experiment_data: dict[str, Any], default: list | None = None
     ) -> list:
         try:
             return [elem for elem in experiment_data[elems] if elem in self.keys()]

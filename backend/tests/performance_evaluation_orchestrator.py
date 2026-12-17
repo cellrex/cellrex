@@ -420,7 +420,7 @@ def generate_and_ingest_incrementally(
                         "offset": 0,
                     },
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - record failure, keep benchmarking
                 print(f"API failed at stage {stage}: {e}")
 
             tracker.record_stage(
@@ -484,8 +484,8 @@ def main():
             min_size_kb=args.min_size_kb,
             max_size_kb=args.max_size_kb,
         )
-    except Exception as e:
-        logger.error("Error running incremental generation: %s", e, exc_info=True)
+    except Exception:
+        logger.exception("Error running incremental generation")
         return 1
     return 0
 

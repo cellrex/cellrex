@@ -128,7 +128,7 @@ def subject_meta_protocol_cellid_component(experiment_data: dict[str, Any]):
                     key=experiment_data["protocolNames"][index],
                 )
         # Remove protocol options that are not selected anymore
-        for option in PROTOCOLS.keys():
+        for option in PROTOCOLS:
             if option not in experiment_data["protocolNames"]:
                 experiment_data["protocols"].pop(option, None)
 
@@ -415,7 +415,8 @@ def output_submit_component(
     filesize_info,
     hash_info,
 ):
-    if st.checkbox(
+    # Nested on purpose: the button only appears after the acknowledgement.
+    if st.checkbox(  # noqa: SIM102
         "I've reviewed the details and acknowledge the warnings. Ready to upload."
     ):
         if st.button("Create file structure and move files"):

@@ -1,3 +1,4 @@
+import itertools
 from datetime import date
 
 import streamlit as st
@@ -66,7 +67,7 @@ def subject_row(search_data, col_args):
     )
 
     search_data["cellType"] = row_cols[3].multiselect(
-        "Cell type", options=sum(CELL_TYPE.values(), [])
+        "Cell type", options=list(itertools.chain.from_iterable(CELL_TYPE.values()))
     )
 
     search_data["brainRegion"] = row_cols[4].multiselect(

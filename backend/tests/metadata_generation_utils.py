@@ -218,13 +218,13 @@ def generate_metadata_for_files(
             "brainRegion": [random.choice(config["BRAIN_REGIONS"])]
             if random.choice([True, False])
             else None,
-            "protocolNames": [list(config["PROTOCOLS"].keys())[0]]
+            "protocolNames": [next(iter(config["PROTOCOLS"].keys()))]
             if config["PROTOCOLS"]
             else None,
             "protocols": {
-                list(config["PROTOCOLS"].keys())[0]: {
-                    "name": list(config["PROTOCOLS"].keys())[0],
-                    "path": list(config["PROTOCOLS"].values())[0],
+                next(iter(config["PROTOCOLS"].keys())): {
+                    "name": next(iter(config["PROTOCOLS"].keys())),
+                    "path": next(iter(config["PROTOCOLS"].values())),
                     "text": "Sample protocol text",
                 }
             }
@@ -335,8 +335,8 @@ def main():
 
         logger.info("Metadata generation complete")
 
-    except Exception as e:
-        logger.error("Error running script: %s", e, exc_info=True)
+    except Exception:
+        logger.exception("Error running script")
         return 1
 
     return 0

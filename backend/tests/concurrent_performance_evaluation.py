@@ -15,8 +15,9 @@ class BiofilesUser(HttpUser):
     host = "http://localhost:8000/v1"
 
     @task(2)
-    def query_all_files(self, params={"limit": 1000, "offset": 0}):
+    def query_all_files(self, params=None):
         """Test the /biofiles/all endpoint"""
+        params = params or {"limit": 1000, "offset": 0}
         _ = self.client.get("/biofiles/all", timeout=15, params=params)
 
     @task(3)
@@ -29,8 +30,9 @@ class BiofilesUser(HttpUser):
         )
 
     @task(1)
-    def query_file_by_search(self, params={"limit": 1000, "offset": 0}):
+    def query_file_by_search(self, params=None):
         """Test the /biofiles/search endpoint"""
+        params = params or {"limit": 1000, "offset": 0}
         search_query = {
             "species": ["Human"],
             "origin": ["iPSC"],

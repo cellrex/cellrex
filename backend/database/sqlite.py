@@ -143,12 +143,12 @@ class SQLiteDatabase(DatabaseInterface):
                 )
                 .on_conflict_do_update(
                     index_elements=["filepath"],
-                    set_=dict(
-                        filecontext=json.dumps(data["filecontext"]),
-                        filesize=data["filesize"],
-                        filehash=data["filehash"],
-                        filetype=data["filetype"],
-                    ),
+                    set_={
+                        "filecontext": json.dumps(data["filecontext"]),
+                        "filesize": data["filesize"],
+                        "filehash": data["filehash"],
+                        "filetype": data["filetype"],
+                    },
                 )
                 .returning(self.biofile_table.c._id)
             )
@@ -221,19 +221,10 @@ class SQLiteDatabase(DatabaseInterface):
     async def retrieve_biofiles_by_key(self, key: str, val: str) -> list[dict] | None:
         """Retrieve biofiles with a matching path or hash"""
         async with sessionmanager.session() as session:
-            try:
-                stmt = select(SqlBiofile).where(getattr(SqlBiofile, key) == val)
-                result = await session.stream(stmt)
-
-            except AttributeError as e:
-                raise e
-            else:
-                # result is a streaming AsyncResult object.
-                biofiles = []
-                async for biofile in result.scalars():
-                    biofiles.append(sqlite_orm_to_dict(biofile))
-
-                return biofiles
+            stmt = select(SqlBiofile).where(getattr(SqlBiofile, key) == val)
+            # result is a streaming AsyncResult object.
+            result = await session.stream(stmt)
+            return [sqlite_orm_to_dict(biofile) async for biofile in result.scalars()]
 
     def get_key_category(self, key):
         cat_universal = [
