@@ -6,7 +6,7 @@ import pytest
 import streamlit as st
 
 # TODO: Add imports from frontend and labdata
-SPECIES = ["Human", "Rat", "Mouse", "Fish", "Chicken", "\Chicken", "\\Chicken"]
+SPECIES = ["Human", "Rat", "Mouse", "Fish", "Chicken", r"\Chicken", "\\Chicken"]
 ORIGINS = ["Primary", "iPSC"]
 ORGAN_TYPES = ["Cardio", "Neuro"]
 CELL_TYPES = ["Cardiospheres"]

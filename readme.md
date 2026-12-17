@@ -88,7 +88,7 @@ cd cellrex
 2. Install the development requirements:
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r backend/requirements.txt -r frontend/requirements.txt -r requirements-dev.txt
 ```
 
 3. Set up the pre-commit hooks:

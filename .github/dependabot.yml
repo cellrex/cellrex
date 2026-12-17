@@ -18,6 +18,11 @@ updates:
       - dependency-name: python
         update-types: [version-update:semver-minor]
 
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: monthly
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
