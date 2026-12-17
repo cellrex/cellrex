@@ -278,40 +278,36 @@ class SQLiteDatabase(DatabaseInterface):
 
         search_dict = dict(search)
 
+        # Values are always passed as bound parameters, never inserted into the
+        # SQL text. Keys are SearchModel field names and therefore fixed.
+        params: dict[str, str] = {}
+
+        def bind(value: str) -> str:
+            name = f"p{len(params)}"
+            params[name] = value
+            return f":{name}"
+
         conditions = []
         for key, values in search_dict.items():
             category = self.get_key_category(key)
             if not values:
                 continue
+            elif category == "experimentName":
+                values_str = bind(f"%{values}%")
             elif isinstance(values, str):
-                values_str = f"{values}"
+                values_str = bind(values)
             else:
-                values_str = ", ".join(f"'{value}'" for value in values)
+                values_str = ", ".join(bind(value) for value in values)
 
             match category:
                 case "cat_universal":
-                    # """
-                    # SELECT * FROM experiments WHERE
-                    # WHERE EXISTS (
-                    #     SELECT 1 FROM json_each(data, '$.keywords')
-                    #     WHERE json_each.value IN ('neuron', 'lsd')
-                    # )
-                    # """
                     conditions.append(
                         "EXISTS ("
                         f"SELECT 1 FROM json_each(filecontext, '$.{key}') "
                         f"WHERE json_each.value IN ({values_str})"
                         ")"
                     )
-
                 case "cat_influence":
-                    # """
-                    # SELECT * FROM experiments
-                    # WHERE EXISTS(
-                    #     SELECT 1 FROM json_each(experiments.data, '$.influenceGroups')
-                    #     WHERE json_extract(json_each.value, '$.s_keys.name') IN (s_vals)
-                    # )
-                    # """
                     conditions.append(
                         "EXISTS ( "
                         "SELECT 1 FROM json_each(biofiles.filecontext, '$.influenceGroups') "
@@ -319,39 +315,32 @@ class SQLiteDatabase(DatabaseInterface):
                         ")"
                     )
                 case "deviceMEA":
-                    # """SELECT * FROM experiments WHERE json_extract(data, '$.labDevice.MEA.name') IN (s_vals)"""
                     conditions.append(
                         f"json_extract(filecontext, '$.labDevice.mea.name') IN ({values_str})"
                     )
                 case "chipTypeMEA":
-                    # """SELECT * FROM experiments WHERE json_extract(data, '$.labDevice.MEA.chipType') IN (s_vals)"""
                     conditions.append(
                         f"json_extract(filecontext, '$.labDevice.mea.chipType') IN ({values_str})"
                     )
                 case "deviceMicroscope":
-                    # """SELECT * FROM experiments WHERE json_extract(data, '$.labDevice.Microscope.name') IN (s_vals)"""
                     conditions.append(
                         f"json_extract(filecontext, '$.labDevice.microscope.name') IN ({values_str})"
                     )
                 case "taskMicroscope":
-                    # """SELECT * FROM experiments WHERE json_extract(data, '$.labDevice.Microscope.task') IN (s_vals)"""
                     conditions.append(
                         f"json_extract(filecontext, '$.labDevice.microscope.task') IN ({values_str})"
                     )
                 case "date_from":
-                    # """SELECT * FROM experiments WHERE json_extract(data, '$.date') >= s_vals"""
                     conditions.append(
-                        f"json_extract(filecontext, '$.date') >= '{values_str}'"
+                        f"json_extract(filecontext, '$.date') >= {values_str}"
                     )
                 case "date_to":
-                    # """SELECT * FROM experiments WHERE json_extract(data, '$.date') <= s_vals"""
                     conditions.append(
-                        f"json_extract(filecontext, '$.date') <= '{values_str}'"
+                        f"json_extract(filecontext, '$.date') <= {values_str}"
                     )
                 case "experimentName":
-                    # """SELECT * FROM experiments WHERE json_extract(data, '$.experimentName') = s_vals"""
                     conditions.append(
-                        f"json_extract(filecontext, '$.experimentName') LIKE '%{values_str}%'"
+                        f"json_extract(filecontext, '$.experimentName') LIKE {values_str}"
                     )
                 case "none":
                     pass
@@ -369,7 +358,7 @@ class SQLiteDatabase(DatabaseInterface):
         async with sessionmanager.session() as session:
             # Count total results
             count_query = f"SELECT COUNT(*) FROM ({stmt}) AS count_query"
-            total = await session.scalar(text(count_query))
+            total = await session.scalar(text(count_query), params)
 
             # Apply pagination to the main query
             paginated_query = f"""
@@ -377,7 +366,7 @@ class SQLiteDatabase(DatabaseInterface):
             LIMIT :limit OFFSET :offset
             """
             result = await session.stream(
-                text(paginated_query), {"offset": offset, "limit": limit}
+                text(paginated_query), {**params, "offset": offset, "limit": limit}
             )
 
             biofiles = []
