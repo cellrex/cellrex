@@ -1,7 +1,7 @@
 # Frontend
 streamlit==1.29.0
 PyYAML==6.0.1
-plotly==5.20.0
+plotly==7.2.0
 
 # Transitive pins: streamlit 1.29 requires numpy<2, but pyarrow>=21 requires numpy>=2.
 # Without this pin, fresh installs fail at import time. Remove when upgrading streamlit.
