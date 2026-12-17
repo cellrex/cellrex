@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly run catches breakage from unpinned transitive dependencies
+    # even when nobody is pushing to the repo.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install ruff==0.3.4
+      - run: ruff check backend frontend
+      - run: ruff format --check backend frontend
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11" # matches the Docker base images
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            frontend/requirements.txt
+            requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  docker:
+    # Builds both images from scratch and starts the stack the way users do.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare data folders and .env
+        run: |
+          base="$RUNNER_TEMP/cellrex"
+          mkdir -p "$base"/{data,upload,config,protocols,sqlite}
+          cp backend/tests/resources/labdata.yml "$base/config/labdata.yml"
+          cat > .env <<ENV
+          LOCAL_PATH_DATA=$base/data
+          LOCAL_PATH_UPLOAD=$base/upload
+          LOCAL_PATH_CONFIG=$base/config
+          LOCAL_PATH_PROTOCOLS=$base/protocols
+          LOCAL_PATH_SQLITE=$base/sqlite
+          ENV
+      - run: docker compose build
+      - run: docker compose up -d
+      - name: Wait for backend and frontend
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/v1/biofiles/check/database \
+               && curl -fsS http://localhost:8501/_stcore/health; then
+              echo; echo "Stack is up"; exit 0
+            fi
+            sleep 2
+          done
+          echo "Stack did not become healthy"; exit 1
+      - name: Frontend can reach backend inside the network
+        run: docker compose exec -T frontend python -c "import urllib.request; urllib.request.urlopen('http://cellrex-backend:8000/config/labdata.yml')"
+      - name: Logs
+        if: always()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
