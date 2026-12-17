@@ -281,7 +281,11 @@ async def create_filepath(
             # Skip keys that have already been processed
             if key in ["ageDIV", "ageDAP"]:
                 continue
-            elif key == "influenceGroups":
+            # Every other path component is required; a missing value would
+            # otherwise become a folder literally named "None".
+            if key != "influence" and experiment_data.get(key) is None:
+                raise KeyError(f"Key '{key}' is missing in experiment_data.")
+            if key == "influenceGroups":
                 influence_groups_dict = [
                     experiment_data["influenceGroups"][key]
                     for key in experiment_data["influenceGroups"]
@@ -339,6 +343,14 @@ async def create_filepath(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Error creating file path: {e}",
         ) from e
+
+    # Metadata values become folder names; they must not leave the data folder.
+    if experiment_path.is_absolute() or ".." in experiment_path.parts:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid file path '{experiment_path}': metadata values must "
+            "not contain '..' or start with '/'.",
+        )
 
     return GeneralResponse(
         data={"experiment_path": experiment_path},

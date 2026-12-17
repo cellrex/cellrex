@@ -39,8 +39,28 @@ logger = logging.getLogger(__name__)
 # Global variables
 HASH_CACHE = {}
 UPLOAD_PATH = "upload"
+DATA_PATH = "data"
 OBSERVER = None
 EXECUTOR = None
+
+
+def confined_path(path: str | pathlib.Path) -> pathlib.Path:
+    """Return `path` unchanged if it lies inside the upload or data folder.
+
+    Paths come straight from API requests (the API has no authentication), so
+    anything resolving outside those folders, e.g. via ".." or an absolute
+    path, is rejected with 400. The check is lexical (os.path.abspath) and does
+    not follow symlinks, so symlinks placed inside data/ keep working.
+    """
+    candidate = os.path.abspath(path)
+    for root in (UPLOAD_PATH, DATA_PATH):
+        root_abs = os.path.abspath(root)
+        if candidate == root_abs or candidate.startswith(root_abs + os.sep):
+            return pathlib.Path(path)
+    raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=f"Path '{path}' is outside the upload and data folders.",
+    )
 
 
 class FileWatcher(FileSystemEventHandler):
@@ -299,7 +319,7 @@ async def get_hash(filename: str):
     responses={status.HTTP_200_OK: {"model": GeneralResponse}},
 )
 async def get_filesize(filepath: str):
-    file_size = os.path.getsize(pathlib.Path(filepath))
+    file_size = os.path.getsize(confined_path(filepath))
 
     return GeneralResponse(
         data={"size": file_size},
@@ -365,7 +385,7 @@ def get_upload_files():
     },
 )
 async def check_path_exists(filepath: str):
-    if not pathlib.Path(filepath).exists():
+    if not confined_path(filepath).exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=jsonable_encoder(NotFoundResponse()),
@@ -387,7 +407,7 @@ async def check_path_exists(filepath: str):
     },
 )
 async def list_files(filepath: str):
-    path = pathlib.Path(filepath)
+    path = confined_path(filepath)
 
     if not path.exists():
         raise HTTPException(
@@ -414,6 +434,14 @@ async def list_files(filepath: str):
 def move_file(file_move: FileMove = Body(...)):
     # Sync on purpose: moving large files (possibly across file systems) must
     # not block the event loop; FastAPI runs sync endpoints in a threadpool.
+    for path in (
+        file_move.srcpath / file_move.filename,
+        file_move.srcpath / file_move.jsonfilename,
+        file_move.dstpath / file_move.filename,
+        file_move.dstpath / file_move.jsonfilename,
+    ):
+        confined_path(path)
+
     try:
         file_move.dstpath.mkdir(parents=True, exist_ok=True)
         # TODO: Check if dstpath is the right path (parent) and not the path to the file itself
