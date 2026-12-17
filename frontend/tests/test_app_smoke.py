@@ -1,89 +1,41 @@
 """Headless smoke tests for the Streamlit frontend.
 
-A real backend is started with uvicorn in a temporary working directory, and the
-frontend is pointed at it via CELLREX_BACKEND_URL. Pages are then executed with
-Streamlit's AppTest (no browser needed). Requires backend and frontend
-requirements to be installed.
+Pages are executed with Streamlit's AppTest (no browser needed) against a real
+backend; see conftest.py. Requires backend and frontend requirements.
 """
 
 import importlib
-import os
 import pkgutil
-import shutil
-import socket
-import subprocess
-import sys
-import time
-import urllib.request
 from pathlib import Path
 
 import pytest
 
-REPO_DIR = Path(__file__).resolve().parents[2]
-FRONTEND_DIR = REPO_DIR / "frontend"
-BACKEND_DIR = REPO_DIR / "backend"
-RESOURCES_DIR = BACKEND_DIR / "tests" / "resources"
+FRONTEND_DIR = Path(__file__).resolve().parents[1]
 
 PAGES = sorted((FRONTEND_DIR / "pages").glob("*.py"))
+SCRIPTS = [FRONTEND_DIR / "Welcome.py", *PAGES]
 
 
-def _free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
+def _page(name: str):
+    return next(p for p in PAGES if name in p.name)
 
 
-@pytest.fixture(scope="module")
-def backend_url(tmp_path_factory):
-    workdir = tmp_path_factory.mktemp("backend")
-    for name in ("upload", "config", "protocols", "sqlite", "data"):
-        (workdir / name).mkdir()
-    shutil.copytree(
-        BACKEND_DIR, workdir / "app", ignore=shutil.ignore_patterns("tests")
-    )
-    shutil.copy(RESOURCES_DIR / "labdata.yml", workdir / "config" / "labdata.yml")
-    for name in ("upload", "config", "protocols", "sqlite", "data"):
-        (workdir / "app" / name).symlink_to(workdir / name, target_is_directory=True)
+def _run(script):
+    from streamlit.testing.v1 import AppTest
 
-    port = _free_port()
-    env = {
-        **os.environ,
-        "DATABASE_BACKEND": "sqlite",
-        "DATABASE_BACKEND_SQLITE_FILE": str(workdir / "sqlite" / "test.sqlite"),
-    }
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app:app", "--port", str(port)],
-        cwd=workdir / "app",
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    url = f"http://127.0.0.1:{port}"
-    try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"{url}/v1/biofiles/check/database", timeout=1)
-                break
-            except OSError:
-                if proc.poll() is not None:
-                    pytest.fail(f"Backend exited:\n{proc.stdout.read().decode()}")
-                time.sleep(0.2)
-        else:
-            pytest.fail("Backend did not become ready in time")
-        yield url
-    finally:
-        proc.terminate()
-        proc.wait(timeout=10)
+    at = AppTest.from_file(str(script), default_timeout=60)
+    at.run()
+    return at
 
 
-@pytest.fixture(autouse=True)
-def frontend_env(monkeypatch, backend_url):
-    monkeypatch.setenv("CELLREX_BACKEND_URL", backend_url)
-    monkeypatch.chdir(FRONTEND_DIR)
-    monkeypatch.syspath_prepend(str(FRONTEND_DIR))
-    for name in list(sys.modules):
-        if name.split(".")[0] in ("core", "component"):
-            del sys.modules[name]
+def _assert_clean(at):
+    assert not at.exception, [e.value for e in at.exception]
+    # Streamlit reports deprecated/removed API usage as in-app warnings;
+    # fail on them so upgrades don't silently degrade the UI.
+    deprecations = [
+        w.value for w in at.warning if "deprecated" in w.value or "removed" in w.value
+    ]
+    assert not deprecations, deprecations
 
 
 @pytest.mark.parametrize("package", ["core", "component"])
@@ -92,13 +44,35 @@ def test_frontend_modules_import(package):
         importlib.import_module(f"{package}.{module.name}")
 
 
-@pytest.mark.parametrize(
-    "script", [FRONTEND_DIR / "Welcome.py", *PAGES], ids=lambda p: p.stem
-)
+@pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.stem)
 def test_page_renders_without_exception(script):
-    from streamlit.testing.v1 import AppTest
+    _assert_clean(_run(script))
 
-    at = AppTest.from_file(str(script), default_timeout=60)
-    at.run()
 
-    assert not at.exception, [e.value for e in at.exception]
+def test_upload_page_lists_files_from_upload_folder(backend):
+    (backend.root / "upload" / "recording_001.h5").write_bytes(b"\0" * 128)
+
+    at = _run(_page("Upload"))
+
+    _assert_clean(at)
+    assert not [e.value for e in at.error if "Upload folder" in e.value]
+    assert "recording_001.h5" in str([s.options for s in at.selectbox])
+
+
+def test_dashboard_renders_charts_with_data(backend):
+    backend.seed_biofiles(12)
+
+    at = _run(_page("Dashboard"))
+
+    _assert_clean(at)
+    metrics = {m.label: m.value for m in at.metric}
+    assert int(metrics["Total count"]) >= 12
+    assert len(at.get("plotly_chart")) == 6
+
+
+def test_search_page_renders_with_data(backend):
+    backend.seed_biofiles(3)
+
+    at = _run(_page("Search"))
+
+    _assert_clean(at)
