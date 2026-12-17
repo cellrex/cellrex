@@ -1,7 +1,5 @@
-import base64
 import json
 from datetime import datetime
-from pathlib import Path
 from typing import Any, Dict, Optional
 
 import streamlit as st
@@ -40,19 +38,4 @@ def sidebar_download_component(json_data: Dict[str, Any]):
 
 
 def sidebar_logo_component():
-    logo_url = "static/CellRex_Swoosh.svg"
-    logo = f"url(data:image/svg+xml;base64,{base64.b64encode(Path(logo_url).read_bytes()).decode()})"
-
-    st.markdown(
-        f"""
-    <style>
-        [data-testid="stSidebarNav"] {{
-            background-image: {logo};
-            background-repeat: no-repeat;
-            padding-top: {50 - 40}px;
-            background-position: 20px 40px;
-        }}
-    </style>
-    """,
-        unsafe_allow_html=True,
-    )
+    st.logo("static/CellRex_Swoosh.svg", size="large")

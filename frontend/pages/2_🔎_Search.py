@@ -116,7 +116,7 @@ if response.status_code == 200:
         f"Items found: {response.json()['total']}",
         help="Note that several items (files) may belong to a single measurement.",
     )
-    st.dataframe(df, column_order=visible_columns, use_container_width=True)
+    st.dataframe(df, column_order=visible_columns, width="stretch")
 
     with st.expander("Advanced search results", expanded=False):
         st.write(
