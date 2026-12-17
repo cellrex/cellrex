@@ -63,9 +63,11 @@ class InfluenceGroup(BaseModel):
     stimulus: Optional[Stimulus] = None
     disease: Optional[Disease] = None
 
+
 class AntibodyGroup(BaseModel):
     prim: Optional[str] = None
     sec: Optional[str] = None
+
 
 class IFStaining(BaseModel):
     numAntibodies: Optional[int] = Field(..., ge=0)

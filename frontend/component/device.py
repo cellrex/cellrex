@@ -137,22 +137,21 @@ def if_staining_component(device_dict):
         antibody_group_dict["prim"] = col_container[0].selectbox(
             "primary antibody",
             options=ANTIBODY_PRIMARY,
-            index=ANTIBODY_PRIMARY.getindexdefault(f"prim", antibody_group_dict),
+            index=ANTIBODY_PRIMARY.getindexdefault("prim", antibody_group_dict),
             key=f"{key}Prim",
         )
         antibody_group_dict["sec"] = col_container[1].selectbox(
             "secondary antibody",
             options=ANTIBODY_SECONDARY,
-            index=ANTIBODY_PRIMARY.getindexdefault(f"sec", antibody_group_dict),
+            index=ANTIBODY_PRIMARY.getindexdefault("sec", antibody_group_dict),
             key=f"{key}Sec",
         )
+
     # Use the containers as needed
     for container, key in zip(containers, containers_keys):
         with container:
             st.write(f":red[ANTIBODY {''.join(filter(str.isdigit, key))}]")
-            antibody_specification_component(
-                 case_dict, key=key
-            )
+            antibody_specification_component(case_dict, key=key)
 
     # Remove antibody groups that are not selected anymore
     for key in set(case_dict["antibodyGroups"].keys()).difference(containers_keys):
