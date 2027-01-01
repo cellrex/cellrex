@@ -5,6 +5,6 @@
 # Ruff is pinned in .pre-commit-config.yaml and run via pre-commit.
 pre-commit==4.7.0
 pytest==9.2.0
-httpx2==2.18.1  # used by Starlette's TestClient
-locust==2.48.0
+httpx2==2.18.4  # used by Starlette's TestClient
+locust==2.49.0
 tqdm==4.70.2
